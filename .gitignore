@@ -1,0 +1,28 @@
+# Dependencies & Vercel
+node_modules/
+.vercel/
+
+# Backup & file sementara
+*.bak
+*.tmp
+_*.php
+_*.html
+shot-*.png
+_cookies.txt
+
+# File sensitif / konfigurasi lokal
+.env
+.env.local
+.env*.local
+config/local.php
+
+# OS & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Log
+*.log

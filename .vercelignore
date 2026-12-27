@@ -1,0 +1,9 @@
+.env
+.env.*
+node_modules
+.vercel
+supabase_schema.sql
+DEPLOY_VERCEL.md
+*.log
+*.bak
+*.tmp

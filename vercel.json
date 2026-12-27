@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "functions": {
+    "api/**/*.js": {
+      "excludeFiles": "public/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/auth.php", "destination": "/api/auth" },
+    { "source": "/api/transactions.php", "destination": "/api/transactions" },
+    { "source": "/api/admin.php", "destination": "/api/admin" }
+  ]
+}

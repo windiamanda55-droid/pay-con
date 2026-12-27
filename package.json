@@ -1,0 +1,15 @@
+{
+  "name": "pay-con",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayConnect - Digital Payment Platform (Vercel + Supabase)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.11.0",
+    "bcryptjs": "^3.0.2",
+    "pg": "^8.16.0"
+  }
+}

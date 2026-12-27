@@ -1,0 +1,4630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayConnect - Digital Payment Platform</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#12967f;
+    --primary-dark:#0b6e5d;
+    --primary-light:#3fc7aa;
+    --accent:#7b6cf6;
+    --accent-soft:#ece9ff;
+    --ink:#0f2b28;
+    --ink-soft:#4d6462;
+    --muted:#8a9c9a;
+    --line:#e6eeec;
+    --surface:#ffffff;
+    --bg:#f4f8f7;
+    --radius-lg:24px;
+    --radius:16px;
+    --shadow-sm:0 4px 14px rgba(15,43,40,.06);
+    --shadow:0 18px 40px -18px rgba(15,43,40,.28);
+    --shadow-lg:0 30px 60px -22px rgba(15,43,40,.35);
+    --grad-primary:linear-gradient(135deg,#12967f 0%,#0b6e5d 55%,#0a5a63 100%);
+    --grad-accent:linear-gradient(135deg,#7b6cf6,#4f9df7);
+    --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Plus Jakarta Sans","Segoe UI",Arial,Helvetica,sans-serif;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:
+        radial-gradient(1200px 500px at 12% -8%, #e2f6f1 0%, rgba(226,246,241,0) 60%),
+        radial-gradient(900px 420px at 95% 4%, #ece9ff 0%, rgba(236,233,255,0) 55%),
+        var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+}
+
+::selection{
+    background:rgba(18,150,127,.18);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar{ width:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{
+    background:#c9dcd8;
+    border-radius:20px;
+    border:3px solid transparent;
+    background-clip:content-box;
+}
+::-webkit-scrollbar-thumb:hover{ background:#a9c6c0; background-clip:content-box; }
+
+/* Reveal on scroll */
+.reveal{
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity .7s var(--ease), transform .7s var(--ease);
+}
+.reveal.in{
+    opacity:1;
+    transform:none;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    height:76px;
+    margin:14px auto 0;
+    width:min(1240px,94%);
+    border-radius:20px;
+    background:rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,.9);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 18px 0 24px;
+    color:var(--ink);
+    position:sticky;
+    top:14px;
+    z-index:1000;
+    box-shadow:0 12px 34px -18px rgba(15,43,40,.35);
+}
+
+.logo{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-.5px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--ink);
+}
+
+.logo::before{
+    content:"";
+    width:34px;
+    height:34px;
+    border-radius:11px;
+    background:var(--grad-primary);
+    box-shadow:0 8px 18px -8px rgba(18,150,127,.9);
+    display:inline-block;
+}
+
+.logo span{
+    background:linear-gradient(120deg,#12967f,#3fc7aa);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.nav-menu{
+    display:flex;
+    gap:6px;
+    align-items:center;
+}
+
+.nav-menu button, .nav-btn{
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    padding:10px 14px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
+    transition:background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+
+.nav-menu button:hover, .nav-btn:hover{
+    background:rgba(18,150,127,.1);
+    color:var(--primary-dark);
+    transform:translateY(-1px);
+}
+
+.nav-menu > span{ display:contents; }
+
+.user-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:linear-gradient(135deg,#eaf7f4,#f4efff);
+    color:var(--primary-dark);
+    border:1px solid #d8ece7;
+    padding:8px 14px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:700;
+}
+
+.logout-btn{
+    background:#fff1f0 !important;
+    color:#c93b34 !important;
+}
+
+.logout-btn:hover{
+    background:#ffe2df !important;
+    color:#b3281f !important;
+}
+
+.admin-btn{
+    background:var(--grad-primary) !important;
+    color:#fff !important;
+    box-shadow:0 12px 22px -12px rgba(18,150,127,.9);
+}
+
+.admin-btn:hover{
+    filter:brightness(1.05);
+    transform:translateY(-2px) !important;
+}
+
+/* ================= HERO ================= */
+
+.hero{
+    position:relative;
+    overflow:hidden;
+    padding:78px 0 70px;
+    margin-top:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    /* Foto background + overlay agar teks tetap terbaca */
+    background-image:
+        linear-gradient(100deg,
+            rgba(244,248,247,.97) 0%,
+            rgba(244,248,247,.93) 34%,
+            rgba(244,248,247,.72) 58%,
+            rgba(244,248,247,.38) 78%,
+            rgba(244,248,247,.18) 100%),
+        url('/cortis.jpeg');
+    background-size:cover;
+    background-position:center right;
+    background-repeat:no-repeat;
+}
+
+/* Lapisan tipis untuk menyeimbangkan kontras foto */
+.hero::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(9,32,30,.10) 100%);
+}
+
+/* floating gradient blob (satu sisi saja, agar foto tetap terlihat) */
+.hero::before{
+    content:"";
+    position:absolute;
+    width:520px;
+    height:520px;
+    left:-140px;
+    top:-160px;
+    border-radius:50%;
+    filter:blur(70px);
+    z-index:0;
+    pointer-events:none;
+    background:radial-gradient(circle,#bdf1e4 0%,rgba(189,241,228,0) 70%);
+    animation:float1 14s ease-in-out infinite;
+}
+
+@keyframes float1{
+    0%,100%{ transform:translate3d(0,0,0) scale(1); }
+    50%{ transform:translate3d(30px,24px,0) scale(1.06); }
+}
+
+.hero-inner{
+    position:relative;
+    z-index:1;
+    width:min(1240px,94%);
+    max-width:100%;
+    margin:auto;
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:56px;
+    align-items:center;
+}
+
+.hero-text{
+    max-width:600px;
+    min-width:0;
+}
+
+.hero-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    padding:8px 16px;
+    border-radius:999px;
+    background:rgba(255,255,255,.8);
+    border:1px solid #d9ece7;
+    color:var(--primary-dark);
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.2px;
+    box-shadow:var(--shadow-sm);
+    margin-bottom:22px;
+}
+
+.hero-pill i{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#18b39a;
+    box-shadow:0 0 0 4px rgba(24,179,154,.16);
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{ box-shadow:0 0 0 4px rgba(24,179,154,.16); }
+    50%{ box-shadow:0 0 0 8px rgba(24,179,154,.06); }
+}
+
+.hero-text h1{
+    font-size:clamp(34px,4.4vw,54px);
+    line-height:1.08;
+    letter-spacing:-1.6px;
+    margin-bottom:20px;
+    color:var(--ink);
+    font-weight:800;
+}
+
+.hero-text h1 span{
+    background:linear-gradient(120deg,#12967f 0%,#3fc7aa 45%,#7b6cf6 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.hero-text p{
+    font-size:16.5px;
+    line-height:1.75;
+    color:var(--ink-soft);
+    margin-bottom:30px;
+}
+
+.hero-btn{
+    background:var(--grad-primary);
+    border:none;
+    color:white;
+    padding:15px 28px;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:.2px;
+    box-shadow:0 20px 34px -16px rgba(11,110,93,.75);
+    transition:transform .25s var(--ease), box-shadow .25s var(--ease), filter .25s var(--ease);
+}
+
+.hero-btn:hover{
+    transform:translateY(-3px);
+    filter:brightness(1.05);
+    box-shadow:0 26px 40px -16px rgba(11,110,93,.8);
+}
+
+.hero-btn:active{
+    transform:translateY(-1px) scale(.99);
+}
+
+.hero-stats{
+    display:flex;
+    gap:30px;
+    margin-top:34px;
+    flex-wrap:wrap;
+}
+
+.hero-stats div strong{
+    display:block;
+    font-size:20px;
+    color:var(--ink);
+    letter-spacing:-.5px;
+}
+
+.hero-stats div small{
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:600;
+}
+
+/* ================= WALLET CARD ================= */
+
+.wallet-card{
+    position:relative;
+    overflow:hidden;
+    width:100%;
+    max-width:380px;
+    justify-self:end;
+    min-height:238px;
+    border-radius:26px;
+    padding:26px 26px 24px;
+    color:white;
+    background:linear-gradient(145deg,#12967f 0%,#0d7a6b 45%,#0a4f5c 100%);
+    box-shadow:0 34px 60px -26px rgba(6,72,63,.95);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+
+.wallet-card:hover{
+    transform:translateY(-6px) rotate(-.4deg);
+    box-shadow:0 40px 70px -26px rgba(6,72,63,1);
+}
+
+.wallet-card::before{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    right:-110px;
+    top:-130px;
+    background:radial-gradient(circle,rgba(255,255,255,.3),rgba(255,255,255,0) 65%);
+}
+
+.wallet-card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        repeating-linear-gradient(120deg,rgba(255,255,255,.055) 0 2px,transparent 2px 26px);
+    opacity:.5;
+    pointer-events:none;
+}
+
+.wallet-chip{
+    width:38px;
+    height:28px;
+    border-radius:7px;
+    background:linear-gradient(135deg,#ffe9a8,#e0b64a);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+    position:relative;
+    z-index:1;
+}
+
+.wallet-card small{
+    display:block;
+    opacity:.86;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.2px;
+    position:relative;
+    z-index:1;
+}
+
+.wallet-card small b{
+    font-weight:800;
+    color:#fff;
+}
+
+.wallet-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    position:relative;
+    z-index:1;
+}
+
+.wallet-label span{
+    display:block;
+    font-size:11px;
+    letter-spacing:1.6px;
+    text-transform:uppercase;
+    opacity:.75;
+    margin-bottom:6px;
+    font-weight:700;
+}
+
+.wallet-card h2{
+    margin:0;
+    font-size:clamp(26px,3vw,32px);
+    letter-spacing:-1px;
+    font-weight:800;
+    position:relative;
+    z-index:1;
+    transition:transform .3s var(--ease);
+}
+
+.wallet-card h2.flash{
+    animation:balanceFlash .8s var(--ease);
+}
+
+@keyframes balanceFlash{
+    0%{ transform:scale(1); }
+    40%{ transform:scale(1.08); color:#c9fff2; }
+    100%{ transform:scale(1); }
+}
+
+.wallet-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:relative;
+    z-index:1;
+    margin-top:22px;
+}
+
+.wallet-bottom > span{
+    font-size:12.5px;
+    opacity:.82;
+    font-weight:600;
+}
+
+.wallet-bottom button{
+    border:none;
+    padding:11px 17px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:800;
+    font-size:13px;
+    background:rgba(255,255,255,.96);
+    color:var(--primary-dark);
+    box-shadow:0 10px 20px -10px rgba(0,0,0,.5);
+    transition:transform .2s var(--ease), background .2s var(--ease);
+}
+
+.wallet-bottom button:hover{
+    background:#fff;
+    transform:translateY(-2px);
+}
+
+/* ================= GENERAL ================= */
+
+.container{
+    width:min(1240px,94%);
+    margin:auto;
+}
+
+.section{
+    padding:72px 0;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:42px;
+}
+
+.section-title span{
+    display:inline-block;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--primary);
+    background:rgba(18,150,127,.1);
+    padding:7px 15px;
+    border-radius:999px;
+    margin-bottom:14px;
+}
+
+.section-title h2{
+    color:var(--ink);
+    font-size:clamp(24px,2.6vw,32px);
+    letter-spacing:-.9px;
+    margin-bottom:9px;
+    font-weight:800;
+}
+
+.section-title p{
+    color:var(--muted);
+    font-size:15px;
+    max-width:560px;
+    margin:auto;
+    line-height:1.6;
+}
+
+/* ================= SERVICES ================= */
+
+.services-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+}
+
+.service-card{
+    position:relative;
+    background:var(--surface);
+    padding:26px 20px 22px;
+    border-radius:20px;
+    text-align:left;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    cursor:pointer;
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
+    overflow:hidden;
+}
+
+.service-card::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    top:-40px;
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(18,150,127,.14),rgba(18,150,127,0) 70%);
+    opacity:0;
+    transition:opacity .35s var(--ease), transform .35s var(--ease);
+}
+
+.service-card:hover{
+    transform:translateY(-7px);
+    box-shadow:var(--shadow);
+    border-color:#cfe8e2;
+}
+
+.service-card:hover::after{
+    opacity:1;
+    transform:scale(1.25);
+}
+
+.service-icon{
+    width:56px;
+    height:56px;
+    margin:0 0 16px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#eaf8f5,#f2f0ff);
+    border:1px solid #e2f0ed;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    transition:transform .35s var(--ease);
+}
+
+.service-card:hover .service-icon{
+    transform:rotate(-8deg) scale(1.08);
+}
+
+.service-card h3{
+    font-size:15.5px;
+    font-weight:800;
+    color:var(--ink);
+    margin-bottom:5px;
+    letter-spacing:-.2px;
+}
+
+.service-card p{
+    font-size:12.8px;
+    color:var(--muted);
+    line-height:1.55;
+}
+
+/* ================= SUBSCRIPTION ================= */
+
+.subscription-section{
+    position:relative;
+    background:linear-gradient(180deg,rgba(234,243,241,0),#eaf5f2 18%,#eaf5f2 82%,rgba(234,243,241,0));
+}
+
+.subscription-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+}
+
+.subscription-card{
+    position:relative;
+    background:var(--surface);
+    border-radius:20px;
+    padding:22px 20px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
+    text-align:left;
+    overflow:hidden;
+}
+
+.subscription-card:hover{
+    transform:translateY(-7px);
+    box-shadow:var(--shadow);
+    border-color:#d6eae5;
+}
+
+.app-logo{
+    height:64px;
+    width:64px;
+    border-radius:18px;
+    margin-bottom:16px;
+    background:linear-gradient(135deg,#f5faf8,#eef1ff);
+    border:1px solid #e5efec;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    font-size:28px;
+    transition:transform .35s var(--ease);
+}
+
+.subscription-card:hover .app-logo{
+    transform:scale(1.07) rotate(-5deg);
+}
+
+.subscription-card h3{
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:-.3px;
+    margin-bottom:4px;
+    color:var(--ink);
+}
+
+.subscription-card p{
+    color:var(--muted);
+    font-size:12.8px;
+    margin-bottom:14px;
+    line-height:1.5;
+}
+
+.price{
+    font-size:16px;
+    font-weight:800;
+    color:var(--primary-dark);
+    margin-bottom:16px;
+    letter-spacing:-.3px;
+}
+
+.price small{
+    display:block;
+    font-size:11.5px;
+    color:var(--muted);
+    font-weight:600;
+    margin-bottom:3px;
+    letter-spacing:0;
+}
+
+.subscription-card button{
+    width:100%;
+    border:none;
+    padding:12px;
+    border-radius:12px;
+    background:#f0f7f5;
+    color:var(--primary-dark);
+    font-weight:800;
+    font-size:13.5px;
+    cursor:pointer;
+    border:1px solid #dcece8;
+    transition:background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+
+.subscription-card button:hover{
+    background:var(--grad-primary);
+    color:#fff;
+    border-color:transparent;
+    transform:translateY(-2px);
+    box-shadow:0 16px 26px -14px rgba(11,110,93,.85);
+}
+
+/* ================= DASHBOARD ================= */
+
+.dashboard{
+    padding:72px 0;
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-bottom:22px;
+}
+
+.stat-card{
+    position:relative;
+    overflow:hidden;
+    background:var(--surface);
+    border-radius:20px;
+    padding:26px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+
+.stat-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow);
+}
+
+.stat-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:4px;
+    background:var(--grad-primary);
+}
+
+.stat-card:nth-child(2)::before{
+    background:var(--grad-accent);
+}
+
+.stat-card:nth-child(3)::before{
+    background:linear-gradient(135deg,#f7b955,#f2933a);
+}
+
+.stat-card small{
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+}
+
+.stat-card h2{
+    margin-top:12px;
+    color:var(--ink);
+    font-size:27px;
+    letter-spacing:-1px;
+    font-weight:800;
+}
+
+.transaction-box{
+    background:var(--surface);
+    border-radius:20px;
+    padding:26px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    margin-bottom:20px;
+}
+
+.transaction-box h3{
+    margin-bottom:6px;
+    font-size:16.5px;
+    letter-spacing:-.3px;
+    font-weight:800;
+    color:var(--ink);
+}
+
+.transaction-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    padding:15px 12px;
+    border-radius:14px;
+    border-bottom:none;
+    transition:background .2s var(--ease);
+}
+
+.transaction-item + .transaction-item{
+    margin-top:2px;
+}
+
+.transaction-item:hover{
+    background:#f6fbfa;
+}
+
+.transaction-info strong{
+    display:block;
+    color:var(--ink);
+    font-size:14.5px;
+    font-weight:700;
+    margin-bottom:3px;
+}
+
+.transaction-info small{
+    color:var(--muted);
+    font-size:12.3px;
+    line-height:1.5;
+}
+
+.transaction-price{
+    color:var(--ink);
+    font-weight:800;
+    font-size:14.5px;
+    white-space:nowrap;
+}
+
+.transaction-price.topup{
+    color:#0f9d6e;
+}
+
+.empty-state{
+    text-align:center;
+    padding:34px 16px;
+    color:var(--muted);
+    font-size:13.5px;
+}
+
+.empty-state .emoji{
+    display:block;
+    font-size:30px;
+    margin-bottom:10px;
+    opacity:.7;
+}
+
+/* ================= MODAL ================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(9,32,30,.42);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:2000;
+    padding:20px;
+}
+
+.modal.active{
+    display:flex;
+    animation:overlayIn .25s var(--ease);
+}
+
+@keyframes overlayIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+.modal-box{
+    width:100%;
+    max-width:520px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--surface);
+    border-radius:24px;
+    padding:30px;
+    position:relative;
+    box-shadow:var(--shadow-lg);
+    animation:modalIn .35s var(--ease);
+}
+
+@keyframes modalIn{
+    from{ opacity:0; transform:translateY(22px) scale(.97); }
+    to{ opacity:1; transform:none; }
+}
+
+.close{
+    position:absolute;
+    right:16px;
+    top:16px;
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    border:none;
+    background:#f2f7f6;
+    cursor:pointer;
+    color:var(--ink-soft);
+    font-size:19px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+
+.close:hover{
+    background:#ffe4e1;
+    color:#d9534f;
+    transform:rotate(90deg);
+}
+
+.modal-box h2{
+    margin-bottom:18px;
+    color:var(--ink);
+    font-size:21px;
+    letter-spacing:-.6px;
+    font-weight:800;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:7px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid #dfeae8;
+    border-radius:12px;
+    outline:none;
+    font-size:14px;
+    background:#fbfdfd;
+    color:var(--ink);
+    transition:border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+
+.form-group input::placeholder{
+    color:#a6b7b5;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    border-color:var(--primary);
+    background:#fff;
+    box-shadow:0 0 0 4px rgba(18,150,127,.12);
+}
+
+/* Button Group (Simpan, Batal, Bayar) */
+.form-actions{
+    display:flex;
+    gap:10px;
+    margin-top:22px;
+}
+
+.btn-cancel{
+    flex:1;
+    border:none;
+    background:#f0f5f4;
+    color:var(--ink-soft);
+    padding:13px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:700;
+    transition:background .2s var(--ease), transform .2s var(--ease);
+    text-align:center;
+}
+
+.btn-cancel:hover{
+    background:#e5edeb;
+    transform:translateY(-1px);
+}
+
+.btn-submit{
+    flex:2;
+    border:none;
+    background:var(--grad-primary);
+    color:white;
+    padding:13px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:800;
+    transition:filter .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+    text-align:center;
+    box-shadow:0 16px 26px -16px rgba(11,110,93,.9);
+}
+
+.btn-submit:hover{
+    filter:brightness(1.06);
+    transform:translateY(-2px);
+    box-shadow:0 20px 30px -16px rgba(11,110,93,.95);
+}
+
+.btn-submit:active{
+    transform:translateY(0);
+}
+
+.btn-danger-submit{
+    background:linear-gradient(135deg,#ef5f57,#d9342b) !important;
+    box-shadow:0 16px 26px -16px rgba(217,52,43,.9);
+}
+
+.btn-danger-submit:hover{
+    filter:brightness(1.05);
+}
+
+/* ================= NOMINAL ================= */
+
+.nominal-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:10px;
+}
+
+.nominal-btn{
+    padding:13px 5px;
+    background:#f7fbfa;
+    border:1.5px solid #e1eeeb;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:13px;
+    color:var(--ink-soft);
+    transition:all .22s var(--ease);
+}
+
+.nominal-btn:hover{
+    background:#eef8f5;
+    border-color:#c6e5dd;
+    transform:translateY(-2px);
+}
+
+.nominal-btn.selected{
+    background:var(--grad-primary);
+    color:#fff;
+    border-color:transparent;
+    box-shadow:0 14px 24px -14px rgba(11,110,93,.95);
+    transform:translateY(-2px);
+}
+
+/* ================= ROUTE ================= */
+
+/* ================= PAKET CARD ================= */
+
+.paket-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:10px;
+}
+
+.paket-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+    padding:14px 12px;
+    background:#f7fbfa;
+    border:1.5px solid #e1eeeb;
+    border-radius:14px;
+    cursor:pointer;
+    text-align:left;
+    transition:all .22s var(--ease);
+}
+
+.paket-card strong{
+    font-size:15px;
+    font-weight:800;
+    color:var(--ink);
+    letter-spacing:-.3px;
+}
+
+.paket-card span{
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+}
+
+.paket-card:hover{
+    background:#eef8f5;
+    border-color:#c6e5dd;
+    transform:translateY(-2px);
+}
+
+.paket-card.selected{
+    background:var(--grad-primary);
+    border-color:transparent;
+    box-shadow:0 14px 24px -14px rgba(11,110,93,.95);
+    transform:translateY(-2px);
+}
+
+.paket-card.selected strong{
+    color:#fff;
+}
+
+.paket-card.selected span{
+    color:#c9fff2;
+}
+
+/* centang kecil di pojok kartu terpilih */
+.paket-card.selected::after{
+    content:"✓";
+    position:absolute;
+    top:8px;
+    right:9px;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:rgba(255,255,255,.95);
+    color:var(--primary-dark);
+    font-size:11px;
+    font-weight:900;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* ================= ORDER SUMMARY ================= */
+
+.order-summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#effaf7,#f4f1ff);
+    border:1px dashed #cfe6e0;
+}
+
+.order-summary small{
+    display:block;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:3px;
+}
+
+.order-summary strong{
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-.5px;
+    color:var(--primary-dark);
+}
+
+.summary-badge{
+    padding:6px 12px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #dcece8;
+    font-size:11.5px;
+    font-weight:800;
+    color:var(--primary-dark);
+    white-space:nowrap;
+}
+
+/* icon di dalam tombol submit */
+.btn-submit .btn-icon{
+    margin-right:4px;
+}
+
+.route-preview{
+    background:linear-gradient(135deg,#effaf7,#f4f1ff);
+    border:1px dashed #cfe6e0;
+    border-radius:14px;
+    padding:16px;
+    margin-top:15px;
+    text-align:center;
+    font-weight:700;
+    color:var(--ink-soft);
+    letter-spacing:.2px;
+}
+
+.route-preview strong{
+    color:var(--primary-dark);
+}
+
+/* ================= SUCCESS / NOTIFICATION ================= */
+
+.success-box{
+    text-align:center;
+}
+
+.success-icon{
+    width:78px;
+    height:78px;
+    margin:6px auto 18px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#dcfaef,#c9f3ff);
+    color:var(--primary-dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:34px;
+    box-shadow:0 0 0 10px rgba(18,150,127,.07);
+    animation:popIn .45s var(--ease);
+}
+
+@keyframes popIn{
+    0%{ transform:scale(.5); opacity:0; }
+    70%{ transform:scale(1.08); }
+    100%{ transform:scale(1); opacity:1; }
+}
+
+.success-box h2{
+    margin-bottom:8px;
+    color:var(--ink);
+}
+
+.success-box p{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    line-height:1.6;
+}
+
+.success-box button{
+    margin-top:22px;
+    padding:13px 34px;
+    border:none;
+    border-radius:12px;
+    background:var(--grad-primary);
+    color:white;
+    cursor:pointer;
+    font-weight:800;
+    box-shadow:0 16px 26px -16px rgba(11,110,93,.9);
+    transition:transform .2s var(--ease), filter .2s var(--ease);
+}
+
+.success-box button:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.06);
+}
+
+/* ================= ADMIN ================= */
+
+.admin-page{
+    display:none;
+    min-height:100vh;
+    background:
+        radial-gradient(900px 400px at 10% -10%, #e2f6f1 0%, rgba(226,246,241,0) 60%),
+        var(--bg);
+}
+
+.admin-navbar{
+    background:linear-gradient(120deg,#0f2b28,#124b45 60%,#0d5b52);
+    height:76px;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 6%;
+    box-shadow:0 18px 40px -26px rgba(9,32,30,.9);
+}
+
+.admin-navbar .logo{ color:#fff; }
+.admin-navbar .logo::before{ background:linear-gradient(135deg,#3fc7aa,#7b6cf6); }
+.admin-navbar .logo span{ -webkit-text-fill-color:#7ff0d7; color:#7ff0d7; }
+
+.admin-navbar button{
+    border:none;
+    padding:11px 18px;
+    border-radius:12px;
+    cursor:pointer;
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-weight:700;
+    font-size:13.5px;
+    border:1px solid rgba(255,255,255,.16);
+    transition:background .2s var(--ease), transform .2s var(--ease);
+}
+
+.admin-navbar button:hover{
+    background:rgba(255,255,255,.22);
+    transform:translateY(-1px);
+}
+
+.admin-container{
+    width:min(1300px,90%);
+    margin:40px auto 60px;
+}
+
+.admin-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:26px;
+}
+
+.admin-header h1{
+    color:var(--ink);
+    font-size:26px;
+    letter-spacing:-1px;
+    font-weight:800;
+}
+
+.admin-stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:26px;
+}
+
+.admin-card{
+    background:var(--surface);
+    padding:24px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+
+.admin-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow);
+}
+
+.admin-card small{
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+}
+
+.admin-card h2{
+    margin-top:12px;
+    color:var(--ink);
+    font-size:26px;
+    letter-spacing:-1px;
+    font-weight:800;
+}
+
+.admin-table{
+    background:var(--surface);
+    border-radius:20px;
+    padding:24px;
+    overflow-x:auto;
+    border:1px solid var(--line);
+    margin-bottom:22px;
+    box-shadow:var(--shadow-sm);
+}
+
+.admin-table-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.admin-table-header h3{
+    font-size:16.5px;
+    letter-spacing:-.3px;
+    font-weight:800;
+}
+
+.admin-table table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.admin-table th,
+.admin-table td{
+    padding:13px 12px;
+    text-align:left;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+    color:var(--ink-soft);
+}
+
+.admin-table td{ color:var(--ink); }
+
+.admin-table th{
+    color:var(--muted);
+    background:#fafdfc;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+    font-weight:800;
+    border-bottom:1px solid var(--line);
+}
+
+.admin-table tbody tr{
+    transition:background .2s var(--ease);
+}
+
+.admin-table tbody tr:hover{
+    background:#f7fbfa;
+}
+
+.badge-status{
+    display:inline-block;
+    padding:4px 11px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:.2px;
+}
+
+.badge-active{
+    background:#ddf7ec;
+    color:#0a7a52;
+}
+
+.badge-inactive{
+    background:#ffe4e1;
+    color:#b3281f;
+}
+
+.btn-action{
+    padding:7px 12px;
+    font-size:11.5px;
+    border:none;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:800;
+    transition:filter .2s var(--ease), transform .2s var(--ease);
+    margin-right:4px;
+}
+
+.btn-action:hover{
+    filter:brightness(1.08);
+    transform:translateY(-1px);
+}
+
+.btn-edit{
+    background:#e6f0ff;
+    color:#2a6fd4;
+}
+.btn-edit:hover{ background:#d5e6ff; }
+
+.btn-delete{
+    background:#ffe7e4;
+    color:#c93b34;
+}
+.btn-delete:hover{ background:#ffd9d4; }
+
+.btn-toggle{
+    background:#e6f7f2;
+    color:#0a7a52;
+}
+.btn-toggle:hover{ background:#d5f1e9; }
+
+.btn-cancel-sub{
+    background:#fff2e0;
+    color:#b9690a;
+    padding:7px 12px;
+    font-size:11.5px;
+    border:none;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:800;
+    transition:background .2s var(--ease), transform .2s var(--ease);
+}
+.btn-cancel-sub:hover{ background:#ffe7c9; transform:translateY(-1px); }
+
+.btn-add{
+    background:var(--grad-primary);
+    color:white;
+    padding:10px 17px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:800;
+    box-shadow:0 14px 24px -16px rgba(11,110,93,.9);
+    transition:filter .2s var(--ease), transform .2s var(--ease);
+}
+.btn-add:hover{
+    filter:brightness(1.06);
+    transform:translateY(-2px);
+}
+
+/* ================= FOOTER ================= */
+
+footer{
+    margin-top:40px;
+    padding:30px 20px;
+    text-align:center;
+    background:linear-gradient(120deg,#0f2b28,#124b45);
+    color:#d8ece8;
+}
+
+footer p{
+    opacity:.85;
+    font-size:13px;
+    letter-spacing:.2px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1000px){
+    .services-grid,
+    .subscription-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .hero-inner{
+        grid-template-columns:minmax(0,1fr);
+        gap:40px;
+        text-align:center;
+    }
+
+    .hero-text{
+        max-width:100%;
+        margin:auto;
+        min-width:0;
+    }
+
+    .hero-stats{
+        justify-content:center;
+    }
+
+    .wallet-card{
+        justify-self:center;
+        width:100%;
+        max-width:420px;
+    }
+
+    .dashboard-grid{
+        grid-template-columns:1fr;
+    }
+
+    .admin-stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .navbar{
+        height:auto;
+        flex-wrap:wrap;
+        gap:10px;
+        padding:12px 16px;
+    }
+
+    .nav-menu{
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+}
+
+@media(max-width:650px){
+    .navbar{
+        width:94%;
+        top:10px;
+        border-radius:18px;
+    }
+
+    .logo{
+        font-size:19px;
+    }
+
+    .nav-menu button, .nav-btn{
+        padding:8px 10px;
+        font-size:12.5px;
+    }
+
+    .hero{
+        padding:46px 0 50px;
+    }
+
+    .hero-text h1{
+        font-size:33px;
+        letter-spacing:-1px;
+    }
+
+    .hero-text p{
+        font-size:15px;
+    }
+
+    .hero-stats{
+        gap:20px;
+    }
+
+    .wallet-card{
+        width:100%;
+    }
+
+    .services-grid,
+    .subscription-grid{
+        grid-template-columns:1fr;
+    }
+
+    .admin-stats{
+        grid-template-columns:1fr;
+    }
+
+    .container{
+        width:92%;
+    }
+
+    .section,
+    .dashboard{
+        padding:52px 0;
+    }
+
+    .modal-box{
+        padding:24px 20px;
+        border-radius:20px;
+    }
+
+    .transaction-item{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+    }
+
+    .nominal-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .paket-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    *{
+        animation:none !important;
+        transition:none !important;
+    }
+    .reveal{ opacity:1; transform:none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= USER PAGE ================= -->
+
+<div id="userPage">
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="logo" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        Pay<span>Connect</span>
+    </div>
+
+    <div class="nav-menu">
+        <button onclick="scrollToSection('services')">Layanan</button>
+        <button onclick="scrollToSection('subscriptions')">Subscription</button>
+        <button onclick="scrollToSection('dashboard')">Dashboard</button>
+        
+        <span id="navAuthSection">
+            <button onclick="openModal('loginModal')">Login</button>
+        </span>
+
+        <button class="admin-btn" onclick="openModal('adminLoginModal')">
+            Admin
+        </button>
+    </div>
+
+</nav>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+<div class="hero-inner">
+
+    <div class="hero-text">
+
+        <div class="hero-pill">
+            <i></i> Platform pembayaran digital #1
+        </div>
+
+        <h1>
+            Semua Pembayaran
+            <span>Dalam Satu Tempat</span>
+        </h1>
+
+        <p>
+            PayConnect adalah platform pembayaran digital yang memudahkan
+            pengguna membeli pulsa, paket internet, membayar tagihan,
+            membeli tiket perjalanan, voucher game, hingga berlangganan
+            layanan digital tanpa harus berpindah aplikasi.
+        </p>
+
+        <button class="hero-btn" onclick="scrollToSection('services')">
+            Mulai Sekarang →
+        </button>
+
+        <div class="hero-stats">
+
+            <div>
+                <strong>8+</strong>
+                <small>Layanan Digital</small>
+            </div>
+
+            <div>
+                <strong>24/7</strong>
+                <small>Transaksi Instan</small>
+            </div>
+
+            <div>
+                <strong>100%</strong>
+                <small>Aman &amp; Terenkripsi</small>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="wallet-card">
+
+        <div class="wallet-label">
+
+            <div>
+                <span>Saldo Tersedia</span>
+                <h2 id="balanceDisplay">
+                    Rp 0
+                </h2>
+            </div>
+
+            <div class="wallet-chip"></div>
+
+        </div>
+
+        <small>PayConnect Wallet • <span id="walletUserName">Windy Amanda</span></small>
+
+        <div class="wallet-bottom">
+
+            <span>Dompet digital PayConnect</span>
+
+            <button onclick="openModal('topupModal')">
+                + Top Up
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ================= SERVICES ================= -->
+
+<section class="section" id="services">
+
+<div class="container">
+
+    <div class="section-title">
+
+        <span>Layanan</span>
+
+        <h2>Apa yang Bisa Kamu Lakukan?</h2>
+
+        <p>
+            Pilih layanan yang ingin kamu gunakan
+        </p>
+
+    </div>
+
+
+    <div class="services-grid">
+
+        <div class="service-card"
+             onclick="openModal('pulsaModal')">
+
+            <div class="service-icon">
+                📱
+            </div>
+
+            <h3>Pulsa</h3>
+
+            <p>
+                Isi pulsa semua operator
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('internetModal')">
+
+            <div class="service-icon">
+                🌐
+            </div>
+
+            <h3>Paket Internet</h3>
+
+            <p>
+                Beli paket data internet
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('plnModal')">
+
+            <div class="service-icon">
+                ⚡
+            </div>
+
+            <h3>Token Listrik</h3>
+
+            <p>
+                Bayar token PLN
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('pdamModal')">
+
+            <div class="service-icon">
+                💧
+            </div>
+
+            <h3>PDAM</h3>
+
+            <p>
+                Bayar tagihan air
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('etollModal')">
+
+            <div class="service-icon">
+                💳
+            </div>
+
+            <h3>E-Toll</h3>
+
+            <p>
+                Isi saldo e-money
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('flightModal')">
+
+            <div class="service-icon">
+                ✈️
+            </div>
+
+            <h3>Tiket Pesawat</h3>
+
+            <p>
+                Pesan tiket pesawat
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('trainModal')">
+
+            <div class="service-icon">
+                🚆
+            </div>
+
+            <h3>Tiket Kereta</h3>
+
+            <p>
+                Pesan tiket kereta
+            </p>
+
+        </div>
+
+
+        <div class="service-card"
+             onclick="openModal('gameModal')">
+
+            <div class="service-icon">
+                🎮
+            </div>
+
+            <h3>Voucher Game</h3>
+
+            <p>
+                Top up game favorit
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ================= SUBSCRIPTIONS ================= -->
+
+<section class="section subscription-section"
+         id="subscriptions">
+
+<div class="container">
+
+    <div class="section-title">
+
+        <span>Subscription</span>
+
+        <h2>Digital Subscription</h2>
+
+        <p>
+            Berlangganan layanan digital langsung dari PayConnect dengan harga sesuai paket
+        </p>
+
+    </div>
+
+
+    <div class="subscription-grid">
+
+
+        <!-- NETFLIX -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                🎬
+            </div>
+
+            <h3>Netflix</h3>
+
+            <p>
+                Streaming film dan series
+            </p>
+
+            <div class="price">
+                Mulai Rp 54.000
+            </div>
+
+            <button onclick="openSubscription('Netflix')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- SPOTIFY -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                🎵
+            </div>
+
+            <h3>Spotify</h3>
+
+            <p>
+                Musik dan podcast
+            </p>
+
+            <div class="price">
+                Mulai Rp 59.000
+            </div>
+
+            <button onclick="openSubscription('Spotify')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- IQIYI -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                📺
+            </div>
+
+            <h3>iQIYI</h3>
+
+            <p>
+                Drama Asia dan anime
+            </p>
+
+            <div class="price">
+                Mulai Rp 39.000
+            </div>
+
+            <button onclick="openSubscription('iQIYI')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- YOUTUBE -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                ▶️
+            </div>
+
+            <h3>YouTube Premium</h3>
+
+            <p>
+                YouTube tanpa iklan
+            </p>
+
+            <div class="price">
+                Mulai Rp 59.000
+            </div>
+
+            <button onclick="openSubscription('YouTube Premium')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- DISNEY -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                ✨
+            </div>
+
+            <h3>Disney+</h3>
+
+            <p>
+                Film dan series Disney
+            </p>
+
+            <div class="price">
+                Mulai Rp 65.000
+            </div>
+
+            <button onclick="openSubscription('Disney+')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- VIU -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                🍿
+            </div>
+
+            <h3>Viu</h3>
+
+            <p>
+                Drama Korea dan Asia
+            </p>
+
+            <div class="price">
+                Mulai Rp 40.000
+            </div>
+
+            <button onclick="openSubscription('Viu')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- VIDIO -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                ⚽
+            </div>
+
+            <h3>Vidio</h3>
+
+            <p>
+                Streaming olahraga dan hiburan
+            </p>
+
+            <div class="price">
+                Mulai Rp 49.000
+            </div>
+
+            <button onclick="openSubscription('Vidio')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+        <!-- WETV -->
+
+        <div class="subscription-card">
+
+            <div class="app-logo">
+                📽️
+            </div>
+
+            <h3>WeTV</h3>
+
+            <p>
+                Drama Asia dan entertainment
+            </p>
+
+            <div class="price">
+                Mulai Rp 45.000
+            </div>
+
+            <button onclick="openSubscription('WeTV')">
+                Berlangganan
+            </button>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ================= DASHBOARD ================= -->
+
+<section class="dashboard" id="dashboard">
+
+<div class="container">
+
+    <div class="section-title">
+
+        <span>Dashboard</span>
+
+        <h2>Dashboard Pengguna</h2>
+
+        <p>
+            Ringkasan aktivitas dan layanan akun PayConnect
+        </p>
+
+    </div>
+
+
+    <div class="dashboard-grid">
+
+        <div class="stat-card">
+
+            <small>Saldo</small>
+
+            <h2 id="dashboardBalance">
+                Rp 0
+            </h2>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <small>Total Transaksi</small>
+
+            <h2 id="totalTransactions">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <small>Subscription Aktif</small>
+
+            <h2 id="activeSubscriptions">
+                0
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- MY ACTIVE SUBSCRIPTIONS -->
+
+    <div class="transaction-box">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+            <h3>Langganan Saya</h3>
+            <small style="color:var(--muted);">Daftar subscription aktif &amp; riwayat pembatalan</small>
+        </div>
+
+        <div id="mySubscriptionsList">
+
+            <div class="empty-state">
+                <span class="emoji">🎬</span>
+                Belum ada langganan aktif.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSACTIONS HISTORY -->
+
+    <div class="transaction-box">
+
+        <h3>Riwayat Transaksi</h3>
+
+        <div id="transactionList">
+
+            <div class="empty-state">
+                <span class="emoji">🧾</span>
+                Memuat riwayat transaksi...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<footer>
+
+    <p>
+        © 2026 PayConnect — Digital Payment Platform • Database Connected
+    </p>
+
+</footer>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= ADMIN PAGE ==================== -->
+<!-- ================================================= -->
+
+<div class="admin-page" id="adminPage">
+
+<nav class="admin-navbar">
+
+    <div class="logo">
+        Pay<span>Connect</span> Admin Panel
+    </div>
+
+    <button onclick="adminLogout()">
+        Keluar ke Beranda
+    </button>
+
+</nav>
+
+
+<div class="admin-container">
+
+    <div class="admin-header">
+        <h1>Admin Dashboard</h1>
+    </div>
+
+
+    <div class="admin-stats">
+
+        <div class="admin-card">
+
+            <small>Total User</small>
+
+            <h2 id="adminUsers">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="admin-card">
+
+            <small>Total Transaksi</small>
+
+            <h2 id="adminTransactions">
+                0
+            </h2>
+
+        </div>
+
+
+        <div class="admin-card">
+
+            <small>Total Pendapatan</small>
+
+            <h2 id="adminRevenue">
+                Rp 0
+            </h2>
+
+        </div>
+
+
+        <div class="admin-card">
+
+            <small>Subscription Aktif</small>
+
+            <h2 id="adminSubscriptions">
+                0
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSACTIONS -->
+
+    <div class="admin-table">
+
+        <div class="admin-table-header">
+            <h3>Transaksi Terbaru</h3>
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Pengguna</th>
+                    <th>Produk</th>
+                    <th>Detail</th>
+                    <th>Harga</th>
+                    <th>Waktu</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="adminTransactionList">
+
+                <tr>
+
+                    <td colspan="5" style="text-align:center;">
+                        Memuat data transaksi...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ALL USER SUBSCRIPTIONS (ADMIN) -->
+
+    <div class="admin-table">
+
+        <div class="admin-table-header">
+            <h3>Kelola Langganan Pengguna</h3>
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>User</th>
+                    <th>Layanan</th>
+                    <th>Akun/Email</th>
+                    <th>Durasi</th>
+                    <th>Harga</th>
+                    <th>Status</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="adminSubscriptionList">
+
+                <tr>
+
+                    <td colspan="8" style="text-align:center;">
+                        Memuat data langganan...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- USERS -->
+
+    <div class="admin-table">
+
+        <div class="admin-table-header">
+            <h3>Manajemen User</h3>
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Saldo</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="adminUserList">
+
+                <tr>
+
+                    <td colspan="6" style="text-align:center;">
+                        Memuat data user...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PRODUCTS -->
+
+    <div class="admin-table">
+
+        <div class="admin-table-header">
+            <h3>Manajemen Produk</h3>
+            <button class="btn-add" onclick="openAddProductModal()">+ Tambah Produk Baru</button>
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Produk</th>
+                    <th>Kategori</th>
+                    <th>Harga Dasar</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="adminProductList">
+
+                <tr>
+
+                    <td colspan="5" style="text-align:center;">
+                        Memuat data produk...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= LOGIN MODAL =================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="loginModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('loginModal')">×</button>
+
+<h2>Login PayConnect</h2>
+
+<div class="form-group">
+    <label>Email</label>
+    <input type="email" id="loginEmail" placeholder="Masukkan email (contoh: user@payconnect.com)">
+</div>
+
+<div class="form-group">
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Masukkan password">
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('loginModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="loginUser()">Login</button>
+</div>
+
+<p style="text-align:center;margin-top:15px;color:#778583;font-size:13px;">
+    Belum punya akun?
+    <a href="javascript:void(0)" onclick="switchRegister()" style="color:#608b85;font-weight:bold;">
+       Daftar
+    </a>
+</p>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= REGISTER MODAL ================ -->
+<!-- ================================================= -->
+
+<div class="modal" id="registerModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('registerModal')">×</button>
+
+<h2>Daftar PayConnect</h2>
+
+<div class="form-group">
+    <label>Nama Lengkap</label>
+    <input type="text" id="registerName" placeholder="Nama lengkap">
+</div>
+
+<div class="form-group">
+    <label>Email</label>
+    <input type="email" id="registerEmail" placeholder="Email aktif">
+</div>
+
+<div class="form-group">
+    <label>Password</label>
+    <input type="password" id="registerPassword" placeholder="Buat password">
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('registerModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="registerUser()">Daftar Sekarang</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= TOP UP MODAL ================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="topupModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('topupModal')">×</button>
+
+<h2>Top Up Saldo PayConnect</h2>
+
+<p style="color:#687a78;font-size:14px;margin-bottom:15px;">
+    Pilih nominal top up yang kamu inginkan untuk menambah saldo dompet digitalmu.
+</p>
+
+<div class="form-group">
+    <label>Pilihan Nominal Cepat</label>
+    <div class="nominal-grid">
+        <button class="nominal-btn" onclick="selectTopupNominal(this, 50000)">Rp50.000</button>
+        <button class="nominal-btn" onclick="selectTopupNominal(this, 100000)">Rp100.000</button>
+        <button class="nominal-btn" onclick="selectTopupNominal(this, 200000)">Rp200.000</button>
+        <button class="nominal-btn" onclick="selectTopupNominal(this, 500000)">Rp500.000</button>
+        <button class="nominal-btn" onclick="selectTopupNominal(this, 1000000)">Rp1.000.000</button>
+        <button class="nominal-btn" onclick="selectTopupNominal(this, 2000000)">Rp2.000.000</button>
+    </div>
+</div>
+
+<div class="form-group">
+    <label>Atau Ketik Nominal Manual (Rp)</label>
+    <input type="number" id="manualTopupAmount" placeholder="Contoh: 150000" oninput="clearTopupSelection()">
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('topupModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="submitTopUp()">Top Up Sekarang</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= ADMIN LOGIN =================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="adminLoginModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('adminLoginModal')">×</button>
+
+<h2>Login Admin</h2>
+
+<p style="color:#778583;font-size:13px;margin-bottom:15px;">
+    Masukkan username dan password admin Anda.
+</p>
+
+<div class="form-group">
+    <label>Username / Email</label>
+    <input type="text" id="adminUsername" placeholder="Username admin" autocomplete="username" autofocus>
+</div>
+
+<div class="form-group">
+    <label>Password</label>
+    <input type="password" id="adminPassword" placeholder="Password admin" autocomplete="current-password">
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('adminLoginModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="adminLogin()">Masuk sebagai Admin</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= PULSA MODAL =================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="pulsaModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('pulsaModal')">×</button>
+
+<h2>Beli Pulsa</h2>
+
+<div class="form-group">
+    <label>Operator</label>
+    <select id="pulsaOperator">
+        <option>Telkomsel</option>
+        <option>Indosat / IM3</option>
+        <option>XL Axiata</option>
+        <option>Tri</option>
+        <option>Smartfren</option>
+        <option>by.U</option>
+        <option>AXIS</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Nomor HP</label>
+    <input type="text" id="pulsaNumber" placeholder="08xxxxxxxxxx">
+</div>
+
+<div class="form-group">
+    <label>Pilih Nominal</label>
+    <div class="nominal-grid">
+        <button class="nominal-btn" onclick="selectNominal(this,10000)">Rp10.000</button>
+        <button class="nominal-btn" onclick="selectNominal(this,20000)">Rp20.000</button>
+        <button class="nominal-btn" onclick="selectNominal(this,25000)">Rp25.000</button>
+        <button class="nominal-btn" onclick="selectNominal(this,50000)">Rp50.000</button>
+        <button class="nominal-btn" onclick="selectNominal(this,100000)">Rp100.000</button>
+        <button class="nominal-btn" onclick="selectNominal(this,150000)">Rp150.000</button>
+    </div>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('pulsaModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processPulsa()">Bayar Sekarang</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= INTERNET MODAL ================ -->
+<!-- ================================================= -->
+
+<div class="modal" id="internetModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('internetModal')">×</button>
+
+<h2>Paket Internet</h2>
+
+<div class="form-group">
+    <label>Operator</label>
+    <select id="internetOperator">
+        <option>Telkomsel</option>
+        <option>Indosat / IM3</option>
+        <option>XL Axiata</option>
+        <option>Tri</option>
+        <option>Smartfren</option>
+        <option>by.U</option>
+        <option>AXIS</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Nomor HP</label>
+    <input type="text" id="internetNumber" placeholder="08xxxxxxxxxx">
+</div>
+
+<div class="form-group">
+    <label>Pilih Paket Data</label>
+
+    <input type="hidden" id="internetPackage" value="25000">
+
+    <div class="paket-grid" id="internetPackageGrid">
+
+        <button type="button" class="paket-card selected"
+                data-value="25000" data-name="3 GB"
+                onclick="selectPaket(this, 'internetPackage')">
+            <strong>3 GB</strong>
+            <span>Rp25.000</span>
+        </button>
+
+        <button type="button" class="paket-card"
+                data-value="40000" data-name="8 GB"
+                onclick="selectPaket(this, 'internetPackage')">
+            <strong>8 GB</strong>
+            <span>Rp40.000</span>
+        </button>
+
+        <button type="button" class="paket-card"
+                data-value="55000" data-name="12 GB"
+                onclick="selectPaket(this, 'internetPackage')">
+            <strong>12 GB</strong>
+            <span>Rp55.000</span>
+        </button>
+
+        <button type="button" class="paket-card"
+                data-value="75000" data-name="20 GB"
+                onclick="selectPaket(this, 'internetPackage')">
+            <strong>20 GB</strong>
+            <span>Rp75.000</span>
+        </button>
+
+        <button type="button" class="paket-card"
+                data-value="95000" data-name="30 GB"
+                onclick="selectPaket(this, 'internetPackage')">
+            <strong>30 GB</strong>
+            <span>Rp95.000</span>
+        </button>
+
+        <button type="button" class="paket-card"
+                data-value="125000" data-name="50 GB"
+                onclick="selectPaket(this, 'internetPackage')">
+            <strong>50 GB</strong>
+            <span>Rp125.000</span>
+        </button>
+
+    </div>
+</div>
+
+<div class="order-summary">
+    <div>
+        <small>Total Pembayaran</small>
+        <strong id="internetTotal">Rp 25.000</strong>
+    </div>
+    <span class="summary-badge">Sekali Bayar</span>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('internetModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processInternet()">
+        <span class="btn-icon">🛒</span>
+        Beli Paket &mdash; <span id="internetBtnPrice">Rp 25.000</span>
+    </button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= PLN MODAL ===================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="plnModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('plnModal')">×</button>
+
+<h2>Token Listrik PLN</h2>
+
+<div class="form-group">
+    <label>ID Pelanggan</label>
+    <input type="text" id="plnId" placeholder="Masukkan ID pelanggan">
+</div>
+
+<div class="form-group">
+    <label>Nominal Token</label>
+    <select id="plnNominal">
+        <option value="20000">Rp20.000</option>
+        <option value="50000">Rp50.000</option>
+        <option value="100000">Rp100.000</option>
+        <option value="200000">Rp200.000</option>
+        <option value="500000">Rp500.000</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('plnModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processPLN()">Bayar Token</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= PDAM MODAL ==================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="pdamModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('pdamModal')">×</button>
+
+<h2>Pembayaran PDAM</h2>
+
+<div class="form-group">
+    <label>Nomor Pelanggan</label>
+    <input type="text" id="pdamId" placeholder="Nomor pelanggan">
+</div>
+
+<div class="form-group">
+    <label>Nominal Tagihan</label>
+    <select id="pdamNominal">
+        <option value="50000">Rp50.000</option>
+        <option value="75000">Rp75.000</option>
+        <option value="100000">Rp100.000</option>
+        <option value="150000">Rp150.000</option>
+        <option value="200000">Rp200.000</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('pdamModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processPDAM()">Bayar Tagihan</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= ETOLL MODAL =================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="etollModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('etollModal')">×</button>
+
+<h2>Top Up E-Toll</h2>
+
+<div class="form-group">
+    <label>Jenis E-Money</label>
+    <select id="etollType">
+        <option>Mandiri e-Money</option>
+        <option>BRI Brizzi</option>
+        <option>BCA Flazz</option>
+        <option>BNI TapCash</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Nomor Kartu</label>
+    <input type="text" id="etollNumber" placeholder="Nomor kartu">
+</div>
+
+<div class="form-group">
+    <label>Nominal</label>
+    <select id="etollNominal">
+        <option value="20000">Rp20.000</option>
+        <option value="50000">Rp50.000</option>
+        <option value="100000">Rp100.000</option>
+        <option value="200000">Rp200.000</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('etollModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processEToll()">Top Up Sekarang</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= FLIGHT MODAL ================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="flightModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('flightModal')">×</button>
+
+<h2>Tiket Pesawat</h2>
+
+<div class="form-group">
+    <label>Kota Asal</label>
+    <select id="flightFrom" onchange="updateFlightRoute()">
+        <option>Padang</option>
+        <option>Jakarta</option>
+        <option>Medan</option>
+        <option>Batam</option>
+        <option>Bandung</option>
+        <option>Surabaya</option>
+        <option>Bali / Denpasar</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Kota Tujuan</label>
+    <select id="flightTo" onchange="updateFlightRoute()">
+        <option>Jakarta</option>
+        <option>Padang</option>
+        <option>Medan</option>
+        <option>Batam</option>
+        <option>Bandung</option>
+        <option>Surabaya</option>
+        <option>Bali / Denpasar</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Tanggal Keberangkatan</label>
+    <input type="date" id="flightDate">
+</div>
+
+<div class="form-group">
+    <label>Jumlah Penumpang</label>
+    <select id="flightPassenger">
+        <option value="1">1 Penumpang</option>
+        <option value="2">2 Penumpang</option>
+        <option value="3">3 Penumpang</option>
+        <option value="4">4 Penumpang</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Kelas</label>
+    <select id="flightClass">
+        <option value="1200000">Economy - Rp1.200.000</option>
+        <option value="1800000">Premium Economy - Rp1.800.000</option>
+        <option value="2500000">Business - Rp2.500.000</option>
+    </select>
+</div>
+
+<div class="route-preview" id="flightRoute">
+    Padang ✈️ Jakarta
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('flightModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processFlight()">Pesan Tiket</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= TRAIN MODAL =================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="trainModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('trainModal')">×</button>
+
+<h2>Tiket Kereta</h2>
+
+<div class="form-group">
+    <label>Stasiun Asal</label>
+    <select id="trainFrom" onchange="updateTrainRoute()">
+        <option>Jakarta</option>
+        <option>Bandung</option>
+        <option>Yogyakarta</option>
+        <option>Solo</option>
+        <option>Surabaya</option>
+        <option>Malang</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Stasiun Tujuan</label>
+    <select id="trainTo" onchange="updateTrainRoute()">
+        <option>Bandung</option>
+        <option>Jakarta</option>
+        <option>Yogyakarta</option>
+        <option>Solo</option>
+        <option>Surabaya</option>
+        <option>Malang</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Tanggal</label>
+    <input type="date" id="trainDate">
+</div>
+
+<div class="form-group">
+    <label>Jumlah Penumpang</label>
+    <select id="trainPassenger">
+        <option value="1">1 Penumpang</option>
+        <option value="2">2 Penumpang</option>
+        <option value="3">3 Penumpang</option>
+        <option value="4">4 Penumpang</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Kelas</label>
+    <select id="trainClass">
+        <option value="350000">Ekonomi - Rp350.000</option>
+        <option value="550000">Bisnis - Rp550.000</option>
+        <option value="850000">Eksekutif - Rp850.000</option>
+    </select>
+</div>
+
+<div class="route-preview" id="trainRoute">
+    Jakarta 🚆 Bandung
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('trainModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processTrain()">Pesan Tiket</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= GAME MODAL ==================== -->
+<!-- ================================================= -->
+
+<div class="modal" id="gameModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('gameModal')">×</button>
+
+<h2>Voucher Game</h2>
+
+<div class="form-group">
+    <label>Game</label>
+    <select id="gameType">
+        <option>Mobile Legends</option>
+        <option>Free Fire</option>
+        <option>PUBG Mobile</option>
+        <option>Valorant</option>
+        <option>Genshin Impact</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>User ID</label>
+    <input type="text" id="gameId" placeholder="Masukkan User ID">
+</div>
+
+<div class="form-group">
+    <label>Nominal</label>
+    <select id="gameNominal">
+        <option value="15000">Rp15.000</option>
+        <option value="30000">Rp30.000</option>
+        <option value="50000">Rp50.000</option>
+        <option value="100000">Rp100.000</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('gameModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processGame()">Beli Voucher</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- =============== SUBSCRIPTION MODAL ============== -->
+<!-- ================================================= -->
+
+<div class="modal" id="subscriptionModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('subscriptionModal')">×</button>
+
+<h2 id="subscriptionTitle">
+    Subscription
+</h2>
+
+<div class="form-group">
+    <label>Email / Akun Layanan</label>
+    <input type="email" id="subscriptionEmail" placeholder="Masukkan email akun layanan">
+</div>
+
+<div class="form-group">
+    <label>Pilih Paket & Durasi</label>
+    <select id="subscriptionDuration">
+        <!-- Will be populated dynamically based on selected streaming service -->
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('subscriptionModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="processSubscription()">Berlangganan Sekarang</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ============= CANCEL SUBSCRIPTION MODAL ========== -->
+<!-- ================================================= -->
+
+<div class="modal" id="cancelSubModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('cancelSubModal')">×</button>
+
+<h2 style="color:#d9534f;">Batal Berlangganan</h2>
+
+<p id="cancelSubMessage" style="color:#536a68;line-height:1.6;margin-bottom:20px;">
+    Apakah Anda yakin ingin membatalkan langganan ini?
+</p>
+
+<input type="hidden" id="cancelSubId">
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('cancelSubModal')">Batal</button>
+    <button type="button" class="btn-submit btn-danger-submit" onclick="executeCancelSubscription()">Ya, Batalkan Langganan</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ============= ADMIN ADD PRODUCT MODAL =========== -->
+<!-- ================================================= -->
+
+<div class="modal" id="addProductModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('addProductModal')">×</button>
+
+<h2>Tambah Produk Baru</h2>
+
+<div class="form-group">
+    <label>Nama Produk</label>
+    <input type="text" id="addProductName" placeholder="Contoh: Disney+ Hotstar">
+</div>
+
+<div class="form-group">
+    <label>Kategori</label>
+    <select id="addProductCategory">
+        <option>Subscription</option>
+        <option>Payment</option>
+        <option>Internet</option>
+        <option>Travel</option>
+        <option>Gaming</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Harga Dasar (Rp)</label>
+    <input type="number" id="addProductPrice" placeholder="Contoh: 65000">
+</div>
+
+<div class="form-group">
+    <label>Status</label>
+    <select id="addProductStatus">
+        <option value="Aktif">Aktif</option>
+        <option value="Nonaktif">Nonaktif</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('addProductModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="submitAddProduct()">Simpan Produk</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ============= ADMIN EDIT PRODUCT MODAL ========== -->
+<!-- ================================================= -->
+
+<div class="modal" id="editProductModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('editProductModal')">×</button>
+
+<h2>Edit Produk</h2>
+
+<input type="hidden" id="editProductId">
+
+<div class="form-group">
+    <label>Nama Produk</label>
+    <input type="text" id="editProductName">
+</div>
+
+<div class="form-group">
+    <label>Kategori</label>
+    <select id="editProductCategory">
+        <option>Subscription</option>
+        <option>Payment</option>
+        <option>Internet</option>
+        <option>Travel</option>
+        <option>Gaming</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Harga Dasar (Rp)</label>
+    <input type="number" id="editProductPrice">
+</div>
+
+<div class="form-group">
+    <label>Status</label>
+    <select id="editProductStatus">
+        <option value="Aktif">Aktif</option>
+        <option value="Nonaktif">Nonaktif</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('editProductModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="submitEditProduct()">Simpan Perubahan</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- =============== ADMIN EDIT USER MODAL =========== -->
+<!-- ================================================= -->
+
+<div class="modal" id="editUserModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('editUserModal')">×</button>
+
+<h2>Edit Data Pengguna</h2>
+
+<input type="hidden" id="editUserId">
+
+<div class="form-group">
+    <label>Nama Pengguna</label>
+    <input type="text" id="editUserName">
+</div>
+
+<div class="form-group">
+    <label>Email</label>
+    <input type="email" id="editUserEmail">
+</div>
+
+<div class="form-group">
+    <label>Saldo (Rp)</label>
+    <input type="number" id="editUserBalance">
+</div>
+
+<div class="form-group">
+    <label>Role</label>
+    <select id="editUserRole">
+        <option value="user">User Biasa</option>
+        <option value="admin">Administrator</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Status Akun</label>
+    <select id="editUserStatus">
+        <option value="Aktif">Aktif</option>
+        <option value="Nonaktif">Nonaktif</option>
+    </select>
+</div>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('editUserModal')">Batal</button>
+    <button type="button" class="btn-submit" onclick="submitEditUser()">Simpan Perubahan</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= CONFIRM MODAL ================= -->
+<!-- ================================================= -->
+
+<div class="modal" id="confirmModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('confirmModal')">×</button>
+
+<h2 id="confirmTitle" style="color:#d9534f;">Konfirmasi</h2>
+
+<p id="confirmMessage" style="color:#536a68;line-height:1.6;margin-bottom:20px;">
+    Apakah Anda yakin ingin melakukan tindakan ini?
+</p>
+
+<div class="form-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal('confirmModal')">Batal</button>
+    <button type="button" class="btn-submit btn-danger-submit" id="confirmActionBtn">Konfirmasi</button>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ================= SUCCESS MODAL ================= -->
+<!-- ================================================= -->
+
+<div class="modal" id="successModal">
+
+<div class="modal-box success-box">
+
+<div class="success-icon" id="successIcon">
+    ✓
+</div>
+
+<h2 id="successTitle">
+    Berhasil
+</h2>
+
+<p id="successMessage">
+    Tindakan berhasil dilakukan.
+</p>
+
+<button onclick="closeModal('successModal')">
+    Selesai
+</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* ================================================= */
+/* ================= SUBSCRIPTION PLANS ============ */
+/* ================================================= */
+
+// Harga paket berlangganan disesuaikan persis dengan tampilan kartu
+const subscriptionPlans = {
+    'Netflix': [
+        { duration: '1 Bulan', price: 54000 },
+        { duration: '3 Bulan', price: 150000 },
+        { duration: '12 Bulan', price: 550000 }
+    ],
+    'Spotify': [
+        { duration: '1 Bulan', price: 59000 },
+        { duration: '3 Bulan', price: 165000 },
+        { duration: '12 Bulan', price: 590000 }
+    ],
+    'iQIYI': [
+        { duration: '1 Bulan', price: 39000 },
+        { duration: '3 Bulan', price: 110000 },
+        { duration: '12 Bulan', price: 390000 }
+    ],
+    'YouTube Premium': [
+        { duration: '1 Bulan', price: 59000 },
+        { duration: '3 Bulan', price: 165000 },
+        { duration: '12 Bulan', price: 590000 }
+    ],
+    'Disney+': [
+        { duration: '1 Bulan', price: 65000 },
+        { duration: '3 Bulan', price: 180000 },
+        { duration: '12 Bulan', price: 650000 }
+    ],
+    'Viu': [
+        { duration: '1 Bulan', price: 40000 },
+        { duration: '3 Bulan', price: 110000 },
+        { duration: '12 Bulan', price: 400000 }
+    ],
+    'Vidio': [
+        { duration: '1 Bulan', price: 49000 },
+        { duration: '3 Bulan', price: 135000 },
+        { duration: '12 Bulan', price: 490000 }
+    ],
+    'WeTV': [
+        { duration: '1 Bulan', price: 45000 },
+        { duration: '3 Bulan', price: 125000 },
+        { duration: '12 Bulan', price: 450000 }
+    ]
+};
+
+/* ================================================= */
+/* ================= STATE & INIT ================== */
+/* ================================================= */
+
+let currentUser = null;
+let currentBalance = 0;
+let currentTransactions = [];
+let currentSubscriptions = [];
+let currentActiveSubs = 0;
+let selectedPulsaNominal = 0;
+let selectedTopupNominal = 0;
+let selectedSubscription = '';
+
+// Format Rupiah
+function formatRupiah(number){
+    return new Intl.NumberFormat('id-ID', {
+        style:'currency',
+        currency:'IDR',
+        minimumFractionDigits:0
+    }).format(number);
+}
+
+// Modal open/close
+function openModal(id){
+    const el = document.getElementById(id);
+    if(el) el.classList.add('active');
+
+    // Pastikan form login admin selalu bersih & siap ketik
+    if (id === 'adminLoginModal') {
+        const u = document.getElementById('adminUsername');
+        const p = document.getElementById('adminPassword');
+        if (u) { u.value = ''; }
+        if (p) { p.value = ''; }
+        setTimeout(() => { if (u) u.focus(); }, 120);
+    }
+}
+
+function closeModal(id){
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('active');
+}
+
+function scrollToSection(id){
+    const el = document.getElementById(id);
+    if(el){
+        el.scrollIntoView({ behavior:'smooth' });
+    }
+}
+
+// Dynamic notification modal (tidak lagi tertulis 'Pembayaran Berhasil' untuk semua kondisi)
+function showSuccess(message, title = 'Berhasil', icon = '✓'){
+    document.getElementById('successTitle').innerText = title;
+    document.getElementById('successMessage').innerText = message;
+    document.getElementById('successIcon').innerText = icon;
+    openModal('successModal');
+}
+
+// Generic confirmation dialog
+function showConfirmDialog(title, message, confirmCallback){
+    document.getElementById('confirmTitle').innerText = title;
+    document.getElementById('confirmMessage').innerText = message;
+    const btn = document.getElementById('confirmActionBtn');
+    btn.onclick = async function(){
+        closeModal('confirmModal');
+        await confirmCallback();
+    };
+    openModal('confirmModal');
+}
+
+/* ================================================= */
+/* ================= API CALLS ===================== */
+/* ================================================= */
+
+// Check current user login status & load data
+async function checkAuthAndLoadData(){
+    try {
+        const res = await fetch('/api/auth?action=me');
+        const data = await res.json();
+        
+        if (data.loggedIn && data.user) {
+            currentUser = data.user;
+            document.getElementById('walletUserName').innerText = currentUser.name;
+            document.getElementById('navAuthSection').innerHTML = `
+                <span class="user-badge">👤 ${currentUser.name}</span>
+                <button class="nav-btn logout-btn" onclick="logoutUser()">Logout</button>
+            `;
+        } else {
+            currentUser = null;
+            document.getElementById('walletUserName').innerText = 'Tamu';
+            document.getElementById('navAuthSection').innerHTML = `
+                <button onclick="openModal('loginModal')">Login</button>
+            `;
+        }
+
+        // Load transactions, subscriptions and balance from database
+        await loadTransactions();
+
+    } catch (err) {
+        console.error('Error checking auth:', err);
+    }
+}
+
+// Load transactions list and stats from DB
+async function loadTransactions(){
+    try {
+        const res = await fetch('/api/transactions?action=list');
+        const data = await res.json();
+        if (data.success) {
+            currentBalance = data.balance;
+            currentTransactions = data.transactions || [];
+            currentSubscriptions = data.subscriptions || [];
+            currentActiveSubs = data.activeSubscriptions || 0;
+
+            document.getElementById('balanceDisplay').innerText = formatRupiah(currentBalance);
+            document.getElementById('dashboardBalance').innerText = formatRupiah(currentBalance);
+            document.getElementById('totalTransactions').innerText = data.totalTransactions;
+            document.getElementById('activeSubscriptions').innerText = currentActiveSubs;
+
+            flashBalance();
+
+            renderTransactions(currentTransactions);
+            renderSubscriptions(currentSubscriptions);
+        }
+    } catch (err) {
+        console.error('Error loading transactions:', err);
+    }
+}
+
+// Animasi singkat saat saldo diperbarui
+function flashBalance(){
+    const el = document.getElementById('balanceDisplay');
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+}
+
+function renderTransactions(list){
+    const container = document.getElementById('transactionList');
+    if (!list || list.length === 0) {
+        container.innerHTML = '<div class="empty-state"><span class="emoji">🧾</span>Belum ada riwayat transaksi.<br>Yuk top up saldo dulu untuk mulai bertransaksi.</div>';
+        return;
+    }
+
+    let html = '';
+    list.forEach(item => {
+        const isTopup = item.type === 'topup';
+        const priceClass = isTopup ? 'transaction-price topup' : 'transaction-price';
+        const prefix = isTopup ? '+ ' : '- ';
+        const icon = isTopup ? '💳' : '🧾';
+
+        html += `
+            <div class="transaction-item">
+                <div class="transaction-info" style="display:flex; align-items:flex-start; gap:12px;">
+                    <div class="service-icon" style="width:42px;height:42px;font-size:19px;margin:0;flex:none;">${icon}</div>
+                    <div>
+                        <strong>${item.product}</strong>
+                        <small>${item.detail} • ${item.time}</small>
+                    </div>
+                </div>
+                <div class="${priceClass}">
+                    ${prefix}${formatRupiah(item.amount)}
+                </div>
+            </div>
+        `;
+    });
+    container.innerHTML = html;
+}
+
+function renderSubscriptions(list){
+    const container = document.getElementById('mySubscriptionsList');
+    if (!list || list.length === 0) {
+        container.innerHTML = '<div class="empty-state"><span class="emoji">🎬</span>Belum ada langganan yang tercatat.</div>';
+        return;
+    }
+
+    let html = '';
+    list.forEach(item => {
+        const isActive = item.status === 'Aktif';
+        html += `
+            <div class="transaction-item">
+                <div class="transaction-info">
+                    <strong>${item.service_name} <span class="badge-status ${isActive ? 'badge-active' : 'badge-inactive'}">${item.status}</span></strong>
+                    <small>Akun: ${item.account_email} • Durasi: ${item.duration} • Tanggal: ${item.created_at}</small>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div class="transaction-price">
+                        ${formatRupiah(item.price)}
+                    </div>
+                    ${isActive ? `
+                        <button class="btn-cancel-sub" onclick="confirmCancelSubscription(${item.id}, '${item.service_name}')">
+                            Batal Berlangganan
+                        </button>
+                    ` : `
+                        <button class="btn-action btn-delete" onclick="deleteUserSubscription(${item.id})">
+                            Hapus
+                        </button>
+                    `}
+                </div>
+            </div>
+        `;
+    });
+    container.innerHTML = html;
+}
+
+// Batal berlangganan dari Dashboard Pengguna
+function confirmCancelSubscription(subId, serviceName){
+    document.getElementById('cancelSubId').value = subId;
+    document.getElementById('cancelSubMessage').innerText = `Apakah Anda yakin ingin membatalkan langganan ${serviceName}? Layanan ini akan dinonaktifkan.`;
+    openModal('cancelSubModal');
+}
+
+async function executeCancelSubscription(){
+    const subId = document.getElementById('cancelSubId').value;
+    closeModal('cancelSubModal');
+
+    try {
+        const res = await fetch('/api/transactions?action=cancel_subscription', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subscription_id: subId })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            await loadTransactions();
+            showSuccess(data.message, 'Langganan Dibatalkan', '❌');
+        } else {
+            alert(data.message || 'Gagal membatalkan langganan.');
+        }
+    } catch (err) {
+        alert('Gagal menghubungi server.');
+        console.error(err);
+    }
+}
+
+async function deleteUserSubscription(subId){
+    showConfirmDialog('Hapus Data Langganan', 'Apakah Anda yakin ingin menghapus data langganan ini dari riwayat?', async () => {
+        try {
+            const res = await fetch('/api/transactions?action=delete_subscription', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subscription_id: subId })
+            });
+            const data = await res.json();
+            if (data.success) {
+                await loadTransactions();
+                showSuccess(data.message, 'Data Dihapus', '🗑️');
+            } else {
+                alert(data.message || 'Gagal menghapus.');
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    });
+}
+
+// Generic transaction submit helper
+async function submitTransaction(payload){
+    try {
+        const res = await fetch('/api/transactions?action=create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            currentBalance = data.newBalance;
+            await loadTransactions();
+            return { ok: true, message: data.message };
+        } else {
+            alert(data.message || 'Transaksi gagal.');
+            return { ok: false };
+        }
+    } catch (err) {
+        alert('Terjadi kesalahan jaringan/server.');
+        console.error(err);
+        return { ok: false };
+    }
+}
+
+/* ================================================= */
+/* ================= TOP UP ======================== */
+/* ================================================= */
+
+function selectTopupNominal(btn, amount){
+    document.querySelectorAll('#topupModal .nominal-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedTopupNominal = amount;
+    document.getElementById('manualTopupAmount').value = '';
+}
+
+function clearTopupSelection(){
+    document.querySelectorAll('#topupModal .nominal-btn').forEach(b => b.classList.remove('selected'));
+    selectedTopupNominal = 0;
+}
+
+async function submitTopUp(){
+    const manualVal = Number(document.getElementById('manualTopupAmount').value);
+    const amount = manualVal > 0 ? manualVal : selectedTopupNominal;
+
+    if (!amount || amount <= 0) {
+        alert('Pilih atau masukkan nominal top up yang valid.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/transactions?action=topup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: amount })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            closeModal('topupModal');
+            currentBalance = data.newBalance;
+            await loadTransactions();
+            showSuccess(data.message, 'Top Up Berhasil', '💳');
+        } else {
+            alert(data.message || 'Top Up gagal.');
+        }
+    } catch (err) {
+        alert('Gagal melakukan top up ke server.');
+        console.error(err);
+    }
+}
+
+/* ================================================= */
+/* ================= AUTHENTICATION ================ */
+/* ================================================= */
+
+async function loginUser(){
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    if(!email || !password){
+        alert('Email dan password wajib diisi.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/auth?action=login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            closeModal('loginModal');
+            showSuccess(data.message, 'Login Berhasil', '👋');
+            await checkAuthAndLoadData();
+        } else {
+            alert(data.message || 'Login gagal.');
+        }
+    } catch (err) {
+        alert('Gagal menghubungi server.');
+        console.error(err);
+    }
+}
+
+async function registerUser(){
+    const name = document.getElementById('registerName').value.trim();
+    const email = document.getElementById('registerEmail').value.trim();
+    const password = document.getElementById('registerPassword').value.trim();
+
+    if(!name || !email || !password){
+        alert('Semua data wajib diisi.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/auth?action=register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            closeModal('registerModal');
+            showSuccess(data.message, 'Pendaftaran Berhasil', '🎉');
+            await checkAuthAndLoadData();
+        } else {
+            alert(data.message || 'Pendaftaran gagal.');
+        }
+    } catch (err) {
+        alert('Gagal menghubungi server.');
+        console.error(err);
+    }
+}
+
+async function logoutUser(){
+    try {
+        await fetch('/api/auth?action=logout');
+        await checkAuthAndLoadData();
+        showSuccess('Anda telah berhasil keluar dari akun PayConnect.', 'Logout Berhasil', '👋');
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function switchRegister(){
+    closeModal('loginModal');
+    openModal('registerModal');
+}
+
+/* ================================================= */
+/* ================= ADMIN AUTH & DASHBOARD ======== */
+/* ================================================= */
+
+async function adminLogin(){
+    const username = document.getElementById('adminUsername').value.trim();
+    const password = document.getElementById('adminPassword').value.trim();
+
+    if(!username || !password){
+        alert('Username dan password admin wajib diisi.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/auth?action=admin_login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            closeModal('adminLoginModal');
+            document.getElementById('userPage').style.display = 'none';
+            document.getElementById('adminPage').style.display = 'block';
+            document.getElementById('adminPassword').value = '';
+            await loadAdminDashboard();
+        } else {
+            alert(data.message || 'Username atau password admin salah.');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminPassword').focus();
+        }
+    } catch (err) {
+        alert('Koneksi admin login gagal.');
+        console.error(err);
+    }
+}
+
+async function adminLogout(){
+    try {
+        await fetch('/api/auth?action=admin_logout');
+    } catch(e) {}
+    document.getElementById('adminPage').style.display = 'none';
+    document.getElementById('userPage').style.display = 'block';
+    await checkAuthAndLoadData();
+}
+
+async function loadAdminDashboard(){
+    try {
+        const res = await fetch('/api/admin?action=dashboard');
+        const data = await res.json();
+
+        if (data.success) {
+            document.getElementById('adminUsers').innerText = data.stats.users;
+            document.getElementById('adminTransactions').innerText = data.stats.transactions;
+            document.getElementById('adminRevenue').innerText = formatRupiah(data.stats.revenue);
+            document.getElementById('adminSubscriptions').innerText = data.stats.subscriptions;
+
+            // Render Recent Transactions
+            const tBody = document.getElementById('adminTransactionList');
+            if (data.transactions.length === 0) {
+                tBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada transaksi</td></tr>';
+            } else {
+                tBody.innerHTML = data.transactions.map(item => `
+                    <tr>
+                        <td><strong>${item.user_name}</strong></td>
+                        <td>${item.product}</td>
+                        <td>${item.detail}</td>
+                        <td><strong>${formatRupiah(item.amount)}</strong></td>
+                        <td>${item.time}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Render Admin Subscriptions
+            const sBody = document.getElementById('adminSubscriptionList');
+            if (!data.subscriptions || data.subscriptions.length === 0) {
+                sBody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada langganan pengguna</td></tr>';
+            } else {
+                sBody.innerHTML = data.subscriptions.map(s => `
+                    <tr>
+                        <td><strong>${s.user_name}</strong></td>
+                        <td>${s.service_name}</td>
+                        <td>${s.account_email}</td>
+                        <td>${s.duration}</td>
+                        <td>${formatRupiah(s.price)}</td>
+                        <td><span class="badge-status ${s.status === 'Aktif' ? 'badge-active' : 'badge-inactive'}">${s.status}</span></td>
+                        <td>${s.created_at}</td>
+                        <td>
+                            ${s.status === 'Aktif' ? `
+                                <button class="btn-cancel-sub" onclick="adminCancelSubscription(${s.id})">Batalkan</button>
+                            ` : ''}
+                            <button class="btn-action btn-delete" onclick="adminDeleteSubscription(${s.id})">Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Render Users
+            const uBody = document.getElementById('adminUserList');
+            if (data.users.length === 0) {
+                uBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada user</td></tr>';
+            } else {
+                uBody.innerHTML = data.users.map(u => `
+                    <tr>
+                        <td>${u.name}</td>
+                        <td>${u.email}</td>
+                        <td>${u.role}</td>
+                        <td>${formatRupiah(u.balance)}</td>
+                        <td><span class="badge-status ${u.status === 'Aktif' ? 'badge-active' : 'badge-inactive'}">${u.status}</span></td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="openEditUserModal(${JSON.stringify(u).replace(/"/g, '&quot;')})">Edit</button>
+                            <button class="btn-action btn-toggle" onclick="toggleUserStatus(${u.id})">
+                                ${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                            ${u.role !== 'admin' ? `
+                                <button class="btn-action btn-delete" onclick="adminDeleteUser(${u.id}, '${u.name}')">Hapus</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Render Products
+            const pBody = document.getElementById('adminProductList');
+            if (data.products.length === 0) {
+                pBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada produk</td></tr>';
+            } else {
+                pBody.innerHTML = data.products.map(p => `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td>${p.category}</td>
+                        <td>${formatRupiah(p.price || 0)}</td>
+                        <td><span class="badge-status ${p.status === 'Aktif' ? 'badge-active' : 'badge-inactive'}">${p.status}</span></td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="openEditProductModal(${JSON.stringify(p).replace(/"/g, '&quot;')})">Edit</button>
+                            <button class="btn-action btn-toggle" onclick="toggleProductStatus(${p.id})">
+                                ${p.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                            <button class="btn-action btn-delete" onclick="adminDeleteProduct(${p.id}, '${p.name}')">Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+    } catch (err) {
+        console.error('Error loading admin dashboard:', err);
+    }
+}
+
+// User CRUD in Admin
+function openEditUserModal(user){
+    document.getElementById('editUserId').value = user.id;
+    document.getElementById('editUserName').value = user.name;
+    document.getElementById('editUserEmail').value = user.email;
+    document.getElementById('editUserBalance').value = user.balance;
+    document.getElementById('editUserRole').value = user.role;
+    document.getElementById('editUserStatus').value = user.status;
+    openModal('editUserModal');
+}
+
+async function submitEditUser(){
+    const id = document.getElementById('editUserId').value;
+    const name = document.getElementById('editUserName').value.trim();
+    const email = document.getElementById('editUserEmail').value.trim();
+    const balance = document.getElementById('editUserBalance').value;
+    const role = document.getElementById('editUserRole').value;
+    const status = document.getElementById('editUserStatus').value;
+
+    if(!name || !email){
+        alert('Nama dan email wajib diisi.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/admin?action=edit_user', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ id, name, email, balance, role, status })
+        });
+        const data = await res.json();
+        if(data.success){
+            closeModal('editUserModal');
+            showSuccess(data.message, 'User Diperbarui');
+            await loadAdminDashboard();
+        } else {
+            alert(data.message);
+        }
+    } catch(e){
+        console.error(e);
+    }
+}
+
+function adminDeleteUser(userId, userName){
+    showConfirmDialog('Hapus Pengguna', `Apakah Anda yakin ingin menghapus pengguna "${userName}"? Semua transaksi terkait akan terhapus.`, async () => {
+        try {
+            const res = await fetch('/api/admin?action=delete_user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: userId })
+            });
+            const data = await res.json();
+            if(data.success){
+                showSuccess(data.message, 'User Dihapus', '🗑️');
+                await loadAdminDashboard();
+            } else {
+                alert(data.message);
+            }
+        } catch(e){
+            console.error(e);
+        }
+    });
+}
+
+// Product CRUD in Admin
+function openAddProductModal(){
+    document.getElementById('addProductName').value = '';
+    document.getElementById('addProductCategory').value = 'Subscription';
+    document.getElementById('addProductPrice').value = '';
+    document.getElementById('addProductStatus').value = 'Aktif';
+    openModal('addProductModal');
+}
+
+async function submitAddProduct(){
+    const name = document.getElementById('addProductName').value.trim();
+    const category = document.getElementById('addProductCategory').value;
+    const price = document.getElementById('addProductPrice').value;
+    const status = document.getElementById('addProductStatus').value;
+
+    if(!name){
+        alert('Nama produk wajib diisi.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/admin?action=add_product', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ name, category, price, status })
+        });
+        const data = await res.json();
+        if(data.success){
+            closeModal('addProductModal');
+            showSuccess(data.message, 'Produk Ditambahkan');
+            await loadAdminDashboard();
+        } else {
+            alert(data.message);
+        }
+    } catch(e){
+        console.error(e);
+    }
+}
+
+function openEditProductModal(p){
+    document.getElementById('editProductId').value = p.id;
+    document.getElementById('editProductName').value = p.name;
+    document.getElementById('editProductCategory').value = p.category;
+    document.getElementById('editProductPrice').value = p.price || 0;
+    document.getElementById('editProductStatus').value = p.status;
+    openModal('editProductModal');
+}
+
+async function submitEditProduct(){
+    const id = document.getElementById('editProductId').value;
+    const name = document.getElementById('editProductName').value.trim();
+    const category = document.getElementById('editProductCategory').value;
+    const price = document.getElementById('editProductPrice').value;
+    const status = document.getElementById('editProductStatus').value;
+
+    if(!name){
+        alert('Nama produk wajib diisi.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/admin?action=edit_product', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ id, name, category, price, status })
+        });
+        const data = await res.json();
+        if(data.success){
+            closeModal('editProductModal');
+            showSuccess(data.message, 'Produk Diperbarui');
+            await loadAdminDashboard();
+        } else {
+            alert(data.message);
+        }
+    } catch(e){
+        console.error(e);
+    }
+}
+
+function adminDeleteProduct(id, name){
+    showConfirmDialog('Hapus Produk', `Apakah Anda yakin ingin menghapus produk "${name}"?`, async () => {
+        try {
+            const res = await fetch('/api/admin?action=delete_product', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id })
+            });
+            const data = await res.json();
+            if(data.success){
+                showSuccess(data.message, 'Produk Dihapus', '🗑️');
+                await loadAdminDashboard();
+            } else {
+                alert(data.message);
+            }
+        } catch(e){
+            console.error(e);
+        }
+    });
+}
+
+function adminCancelSubscription(subId){
+    showConfirmDialog('Batalkan Langganan Pengguna', 'Apakah Anda yakin ingin membatalkan langganan pengguna ini?', async () => {
+        try {
+            const res = await fetch('/api/admin?action=cancel_subscription', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ subscription_id: subId })
+            });
+            const data = await res.json();
+            if(data.success){
+                showSuccess(data.message, 'Langganan Dibatalkan');
+                await loadAdminDashboard();
+            } else {
+                alert(data.message);
+            }
+        } catch(e){
+            console.error(e);
+        }
+    });
+}
+
+function adminDeleteSubscription(subId){
+    showConfirmDialog('Hapus Data Langganan', 'Apakah Anda yakin ingin menghapus riwayat langganan ini?', async () => {
+        try {
+            const res = await fetch('/api/admin?action=delete_subscription', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ subscription_id: subId })
+            });
+            const data = await res.json();
+            if(data.success){
+                showSuccess(data.message, 'Langganan Dihapus', '🗑️');
+                await loadAdminDashboard();
+            } else {
+                alert(data.message);
+            }
+        } catch(e){
+            console.error(e);
+        }
+    });
+}
+
+async function toggleUserStatus(userId){
+    try {
+        const res = await fetch('/api/admin?action=toggle_user_status', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ user_id: userId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            await loadAdminDashboard();
+        } else {
+            alert(data.message);
+        }
+    } catch(e) {
+        console.error(e);
+    }
+}
+
+async function toggleProductStatus(productId){
+    try {
+        const res = await fetch('/api/admin?action=toggle_product_status', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ product_id: productId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            await loadAdminDashboard();
+        } else {
+            alert(data.message);
+        }
+    } catch(e) {
+        console.error(e);
+    }
+}
+
+/* ================================================= */
+/* ================= PRODUCT HANDLERS ============== */
+/* ================================================= */
+
+// Pulsa
+function selectNominal(el, nominal){
+    document.querySelectorAll('#pulsaModal .nominal-btn').forEach(btn => btn.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPulsaNominal = nominal;
+}
+
+async function processPulsa(){
+    const operator = document.getElementById('pulsaOperator').value;
+    const number = document.getElementById('pulsaNumber').value.trim();
+
+    if(!number){
+        alert('Masukkan nomor HP terlebih dahulu.');
+        return;
+    }
+    if(selectedPulsaNominal === 0){
+        alert('Pilih nominal pulsa.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'Pulsa',
+        detail: operator + ' - ' + number,
+        amount: selectedPulsaNominal
+    });
+
+    if(res.ok){
+        closeModal('pulsaModal');
+        showSuccess('Pulsa berhasil dibeli untuk nomor ' + number + '.', 'Pembayaran Berhasil');
+        selectedPulsaNominal = 0;
+        document.getElementById('pulsaNumber').value = '';
+    }
+}
+
+// Internet
+async function processInternet(){
+    const operator = document.getElementById('internetOperator').value;
+    const number = document.getElementById('internetNumber').value.trim();
+    const selected = document.querySelector('#internetPackageGrid .paket-card.selected');
+
+    if(!number){
+        alert('Masukkan nomor HP terlebih dahulu.');
+        return;
+    }
+
+    if(!selected){
+        alert('Silakan pilih paket data terlebih dahulu.');
+        return;
+    }
+
+    const amount = Number(selected.dataset.value);
+    const packageName = selected.dataset.name;
+
+    const res = await submitTransaction({
+        product: 'Paket Internet',
+        detail: operator + ' - ' + packageName,
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('internetModal');
+        showSuccess(packageName + ' untuk nomor ' + number + ' berhasil dibeli.', 'Pembelian Berhasil', '🌐');
+        document.getElementById('internetNumber').value = '';
+    }
+}
+
+// Pilih kartu paket (dipakai modal Paket Internet)
+function selectPaket(btn, hiddenInputId){
+    const grid = btn.parentElement;
+    grid.querySelectorAll('.paket-card').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    const hidden = document.getElementById(hiddenInputId);
+    if (hidden) hidden.value = btn.dataset.value;
+
+    // Update ringkasan total & harga di tombol
+    const total = document.getElementById('internetTotal');
+    const btnPrice = document.getElementById('internetBtnPrice');
+    const formatted = formatRupiah(Number(btn.dataset.value));
+    if (total) total.innerText = formatted;
+    if (btnPrice) btnPrice.innerText = formatted;
+}
+
+// PLN
+async function processPLN(){
+    const id = document.getElementById('plnId').value.trim();
+    const select = document.getElementById('plnNominal');
+    const amount = Number(select.value);
+
+    if(!id){
+        alert('Masukkan ID pelanggan.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'Token PLN',
+        detail: 'ID Pelanggan: ' + id,
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('plnModal');
+        showSuccess('Pembayaran token PLN berhasil.', 'Pembayaran Berhasil');
+        document.getElementById('plnId').value = '';
+    }
+}
+
+// PDAM
+async function processPDAM(){
+    const id = document.getElementById('pdamId').value.trim();
+    const select = document.getElementById('pdamNominal');
+    const amount = Number(select.value);
+
+    if(!id){
+        alert('Masukkan nomor pelanggan.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'PDAM',
+        detail: 'Nomor Pelanggan: ' + id,
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('pdamModal');
+        showSuccess('Tagihan PDAM berhasil dibayar.', 'Pembayaran Berhasil');
+        document.getElementById('pdamId').value = '';
+    }
+}
+
+// E-Toll
+async function processEToll(){
+    const type = document.getElementById('etollType').value;
+    const number = document.getElementById('etollNumber').value.trim();
+    const amount = Number(document.getElementById('etollNominal').value);
+
+    if(!number){
+        alert('Masukkan nomor kartu.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'E-Toll',
+        detail: type + ' - ' + number,
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('etollModal');
+        showSuccess('Top up E-Toll berhasil.', 'Pembayaran Berhasil');
+        document.getElementById('etollNumber').value = '';
+    }
+}
+
+// Tiket Pesawat
+function updateFlightRoute(){
+    const from = document.getElementById('flightFrom').value;
+    const to = document.getElementById('flightTo').value;
+    document.getElementById('flightRoute').innerHTML = from + ' ✈️ ' + to;
+}
+
+async function processFlight(){
+    const from = document.getElementById('flightFrom').value;
+    const to = document.getElementById('flightTo').value;
+    const date = document.getElementById('flightDate').value;
+    const passenger = Number(document.getElementById('flightPassenger').value);
+    const amount = Number(document.getElementById('flightClass').value) * passenger;
+
+    if(!date){
+        alert('Pilih tanggal keberangkatan.');
+        return;
+    }
+    if(from === to){
+        alert('Kota asal dan tujuan tidak boleh sama.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'Tiket Pesawat',
+        detail: from + ' → ' + to + ' (' + passenger + ' penumpang, ' + date + ')',
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('flightModal');
+        showSuccess('Tiket pesawat berhasil dipesan.', 'Pemesanan Berhasil');
+    }
+}
+
+// Tiket Kereta
+function updateTrainRoute(){
+    const from = document.getElementById('trainFrom').value;
+    const to = document.getElementById('trainTo').value;
+    document.getElementById('trainRoute').innerHTML = from + ' 🚆 ' + to;
+}
+
+async function processTrain(){
+    const from = document.getElementById('trainFrom').value;
+    const to = document.getElementById('trainTo').value;
+    const date = document.getElementById('trainDate').value;
+    const passenger = Number(document.getElementById('trainPassenger').value);
+    const amount = Number(document.getElementById('trainClass').value) * passenger;
+
+    if(!date){
+        alert('Pilih tanggal keberangkatan.');
+        return;
+    }
+    if(from === to){
+        alert('Stasiun asal dan tujuan tidak boleh sama.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'Tiket Kereta',
+        detail: from + ' → ' + to + ' (' + passenger + ' penumpang, ' + date + ')',
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('trainModal');
+        showSuccess('Tiket kereta berhasil dipesan.', 'Pemesanan Berhasil');
+    }
+}
+
+// Voucher Game
+async function processGame(){
+    const game = document.getElementById('gameType').value;
+    const id = document.getElementById('gameId').value.trim();
+    const amount = Number(document.getElementById('gameNominal').value);
+
+    if(!id){
+        alert('Masukkan User ID game.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: 'Voucher Game',
+        detail: game + ' - ID: ' + id,
+        amount: amount
+    });
+
+    if(res.ok){
+        closeModal('gameModal');
+        showSuccess('Voucher game berhasil dibeli.', 'Pembayaran Berhasil');
+        document.getElementById('gameId').value = '';
+    }
+}
+
+// Digital Subscription (Harga paket disesuaikan spesifik untuk setiap layanan)
+function openSubscription(name){
+    selectedSubscription = name;
+    document.getElementById('subscriptionTitle').innerText = 'Berlangganan ' + name;
+    
+    // Sesuaikan opsi paket & harga durasi berdasarkan layanan yang dipilih
+    const select = document.getElementById('subscriptionDuration');
+    select.innerHTML = '';
+    
+    const plans = subscriptionPlans[name] || [
+        { duration: '1 Bulan', price: 54000 },
+        { duration: '3 Bulan', price: 150000 },
+        { duration: '12 Bulan', price: 500000 }
+    ];
+
+    plans.forEach(plan => {
+        const opt = document.createElement('option');
+        opt.value = plan.price;
+        opt.innerText = `${plan.duration} - ${formatRupiah(plan.price)}`;
+        select.appendChild(opt);
+    });
+
+    openModal('subscriptionModal');
+}
+
+async function processSubscription(){
+    const email = document.getElementById('subscriptionEmail').value.trim();
+    const select = document.getElementById('subscriptionDuration');
+    const amount = Number(select.value);
+    const duration = select.options[select.selectedIndex].text;
+
+    if(!email){
+        alert('Masukkan email akun layanan terlebih dahulu.');
+        return;
+    }
+
+    const res = await submitTransaction({
+        product: selectedSubscription,
+        detail: duration + ' - ' + email,
+        amount: amount,
+        isSubscription: true,
+        subscriptionEmail: email,
+        duration: duration
+    });
+
+    if(res.ok){
+        closeModal('subscriptionModal');
+        showSuccess(selectedSubscription + ' berhasil diaktifkan.', 'Berlangganan Berhasil', '🎉');
+        document.getElementById('subscriptionEmail').value = '';
+    }
+}
+
+/* ================================================= */
+/* ================= EVENT LISTENERS =============== */
+/* ================================================= */
+
+window.addEventListener('click', function(event){
+    if(event.target.classList.contains('modal')){
+        event.target.classList.remove('active');
+    }
+});
+
+/* ================================================= */
+/* ================= SCROLL REVEAL ================= */
+/* ================================================= */
+
+(function initReveal(){
+    const targets = document.querySelectorAll(
+        '.section-title, .service-card, .subscription-card, .stat-card, .transaction-box'
+    );
+
+    targets.forEach((el, i) => {
+        el.classList.add('reveal');
+        el.style.transitionDelay = Math.min(i * 45, 260) + 'ms';
+    });
+
+    if (!('IntersectionObserver' in window)) {
+        targets.forEach(el => el.classList.add('in'));
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    targets.forEach(el => observer.observe(el));
+})();
+
+// Run on page load
+checkAuthAndLoadData();
+
+</script>
+
+</body>
+</html>
