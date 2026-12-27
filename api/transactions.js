@@ -2,6 +2,16 @@ import { ensureDatabase } from '../lib/db.js';
 import { getUserSession } from '../lib/session.js';
 import { getAction, jsonResponse, parseRequestBody } from '../lib/http.js';
 
+const ALLOWED_TOPUP_METHODS = new Set([
+    'E-Wallet - DANA',
+    'E-Wallet - GoPay',
+    'E-Wallet - OVO',
+    'M-Banking - BNI',
+    'M-Banking - BRI',
+    'M-Banking - Mandiri',
+    'M-Banking - BCA',
+]);
+
 function formatRupiah(amount) {
     return 'Rp ' + Math.round(Number(amount)).toLocaleString('id-ID');
 }
@@ -94,6 +104,16 @@ async function handleTransactions(request) {
                     return jsonResponse({ success: false, message: 'Nominal top up tidak valid.' });
                 }
 
+                const rawMethod = String(data.method ?? '').trim();
+                if (!rawMethod || !ALLOWED_TOPUP_METHODS.has(rawMethod)) {
+                    return jsonResponse({
+                        success: false,
+                        message: 'Metode pembayaran top up tidak valid. Pilih E-Wallet atau M-Banking yang tersedia.',
+                    });
+                }
+
+                const detailText = `Top Up Saldo via ${rawMethod}`;
+
                 const client = await pool.connect();
                 try {
                     await client.query('BEGIN');
@@ -108,8 +128,8 @@ async function handleTransactions(request) {
 
                     await client.query(
                         `INSERT INTO transactions (user_id, product, detail, amount, type, status)
-                         VALUES ($1, 'Top Up Saldo', 'Top Up Saldo PayConnect', $2, 'topup', 'success')`,
-                        [userId, amount]
+                         VALUES ($1, 'Top Up Saldo', $2, $3, 'topup', 'success')`,
+                        [userId, detailText, amount]
                     );
 
                     await client.query('COMMIT');
@@ -117,7 +137,7 @@ async function handleTransactions(request) {
 
                     return jsonResponse({
                         success: true,
-                        message: `Top Up berhasil sebesar ${formatRupiah(amount)}.`,
+                        message: `Top Up via ${rawMethod} berhasil sebesar ${formatRupiah(amount)}.`,
                         newBalance,
                     });
                 } catch (err) {

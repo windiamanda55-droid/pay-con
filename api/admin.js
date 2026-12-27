@@ -154,22 +154,13 @@ async function handleAdmin(request) {
             }
 
             case 'edit_user': {
-                const id = Number.parseInt(data.id ?? '0', 10);
-                const name = String(data.name ?? '').trim();
-                const email = String(data.email ?? '').trim();
-                const balance = Number(data.balance ?? 0) || 0;
-                const status = String(data.status ?? 'Aktif').trim() || 'Aktif';
-                const role = String(data.role ?? 'user').trim() || 'user';
-
-                if (!Number.isInteger(id) || id <= 0 || !name || !email) {
-                    return jsonResponse({ success: false, message: 'Data pengguna tidak lengkap.' });
-                }
-
-                await pool.query(
-                    'UPDATE users SET name = $1, email = $2, balance = $3, status = $4, role = $5 WHERE id = $6',
-                    [name, email, balance, status, role, id]
+                return jsonResponse(
+                    {
+                        success: false,
+                        message: 'Admin tidak diizinkan mengedit data atau saldo pengguna.',
+                    },
+                    403
                 );
-                return jsonResponse({ success: true, message: 'Data user berhasil disimpan.' });
             }
 
             case 'delete_user': {
